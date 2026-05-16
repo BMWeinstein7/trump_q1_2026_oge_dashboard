@@ -1,8 +1,8 @@
 /*
  * Civic Ledger Design — Home / Dashboard Page
- * Story-first layout: Hero → KPIs → Sector Chart → Buy/Sell + Security Type → Large Trades → Full Table → Methodology
- * Source Serif 4 for editorial headings, Inter for body/data.
- * Teal (#2A7F8E) primary, Navy (#1B2A4A) text, Coral (#E8634A) sell, Sage (#5B8C5A) buy.
+ * Story-first layout: Hero → KPIs → Sector Chart → Buy/Sell + Security Type →
+ * Event Timeline → Top Holdings → Large Trades → Full Table → Methodology
+ * All cards and company names are clickable for drill-down.
  */
 import { useTransactionData } from "@/hooks/useTransactionData";
 import KPICards from "@/components/KPICards";
@@ -12,8 +12,10 @@ import SecurityTypeChart from "@/components/SecurityTypeChart";
 import TopHoldings from "@/components/TopHoldings";
 import LargeTradesSection from "@/components/LargeTrades";
 import TransactionTable from "@/components/TransactionTable";
-import { ExternalLink, FileText, ChevronDown, Shield } from "lucide-react";
-import { useState } from "react";
+import EventTimeline from "@/components/EventTimeline";
+import CompanyDetailModal from "@/components/CompanyDetailModal";
+import { ExternalLink, ChevronDown, Shield } from "lucide-react";
+import { useState, useCallback } from "react";
 
 const HERO_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663244661162/Bi5bu2dNx4aKMs5AXnSoYJ/hero_civic_ledger-P8mEymX45gHFN4FyDeGfzY.webp";
 const SECTOR_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663244661162/Bi5bu2dNx4aKMs5AXnSoYJ/sector_illustration-hx5MFHouj3kPS4KPzdC7NE.webp";
@@ -22,6 +24,14 @@ const METHODOLOGY_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663244661162
 export default function Home() {
   const txData = useTransactionData();
   const [methodologyOpen, setMethodologyOpen] = useState(false);
+
+  // Sector click from chart → filter table and scroll to it
+  const handleSectorClick = useCallback((sector: string) => {
+    txData.setSectorFilter(sector);
+    setTimeout(() => {
+      document.getElementById("database")?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  }, [txData]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -40,6 +50,7 @@ export default function Home() {
             {[
               { href: "#dashboard", label: "Dashboard" },
               { href: "#sectors", label: "Sectors" },
+              { href: "#timeline", label: "Timeline" },
               { href: "#large-trades", label: "Large Trades" },
               { href: "#database", label: "Full Database" },
             ].map((link) => (
@@ -90,13 +101,15 @@ export default function Home() {
               filed {txData.data.meta.filingDate} and covering{" "}
               <strong className="text-foreground">{txData.data.meta.reportingPeriod}</strong>.
               Every trade is categorized by company, security type, sector, and disclosed valuation range.
+              Click any company name to explore its full trading history and nearby policy events.
             </p>
             <div className="flex flex-wrap gap-2.5 text-xs">
               {[
                 { label: `${txData.data.meta.totalTransactions.toLocaleString()} Transactions`, color: "#2A7F8E" },
                 { label: `${txData.data.meta.totalCompanies.toLocaleString()} Companies`, color: "#1B2A4A" },
                 { label: `${txData.data.meta.totalSectors} Sectors`, color: "#5B8C5A" },
-                { label: `Filed ${txData.data.meta.filingDate}`, color: "#E8634A" },
+                { label: `${txData.data.events?.length || 0} Policy Events`, color: "#E8634A" },
+                { label: `Filed ${txData.data.meta.filingDate}`, color: "#D4A843" },
               ].map((pill) => (
                 <span
                   key={pill.label}
@@ -125,13 +138,21 @@ export default function Home() {
         <section id="sectors" className="scroll-mt-20">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 min-w-0">
-              <SectorChart sectors={txData.data.sectorSummary} />
+              <SectorChart sectors={txData.data.sectorSummary} onSectorClick={handleSectorClick} />
             </div>
             <div className="lg:w-80 flex flex-col gap-6">
               <BuySellChart summary={txData.data.buySellSummary} />
               <SecurityTypeChart types={txData.data.securityTypes} />
             </div>
           </div>
+        </section>
+
+        {/* Policy & Market Event Timeline */}
+        <section id="timeline" className="scroll-mt-20">
+          <EventTimeline
+            transactions={txData.data.transactions}
+            events={txData.data.events || []}
+          />
         </section>
 
         {/* Sector illustration divider */}
@@ -152,17 +173,18 @@ export default function Home() {
               </h2>
               <p className="text-sm text-white/70 max-w-sm">
                 Dive into the top holdings, largest positions, and the complete sortable transaction database below.
+                Click any company name for a full drill-down.
               </p>
             </div>
           </div>
         </div>
 
         {/* Top Holdings */}
-        <TopHoldings holdings={txData.data.topHoldings} />
+        <TopHoldings holdings={txData.data.topHoldings} onCompanyClick={txData.openCompany} />
 
         {/* Large Trades */}
         <section id="large-trades" className="scroll-mt-20">
-          <LargeTradesSection trades={txData.data.largeTrades} />
+          <LargeTradesSection trades={txData.data.largeTrades} onCompanyClick={txData.openCompany} />
         </section>
 
         {/* Full Transaction Database */}
@@ -176,7 +198,7 @@ export default function Home() {
             </h2>
             <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">
               Search, filter, and sort all {txData.data.meta.totalTransactions.toLocaleString()} transactions.
-              Click column headers to sort. Use the toggle to isolate trades over $5 million.
+              Click column headers to sort. Click any company name for a full drill-down with nearby policy events.
               Export filtered results as CSV.
             </p>
           </div>
@@ -202,6 +224,7 @@ export default function Home() {
             sortDir={txData.sortDir}
             toggleSort={txData.toggleSort}
             resetFilters={txData.resetFilters}
+            onCompanyClick={txData.openCompany}
           />
         </section>
 
@@ -250,7 +273,7 @@ export default function Home() {
                 </p>
                 <p>
                   <strong className="text-foreground">Sector classification:</strong> Companies
-                  were first classified using rule-based keyword matching (e.g., "NVIDIA" → AI /
+                  were first classified using rule-based keyword matching (e.g., "NVIDIA" &rarr; AI /
                   Semiconductors). Remaining unclassified names were batch-classified using an LLM
                   with standard U.S. market sector knowledge.
                 </p>
@@ -261,6 +284,12 @@ export default function Home() {
                   not exact dollar amounts.
                 </p>
                 <p>
+                  <strong className="text-foreground">Policy event timeline:</strong> Major Q1 2026
+                  events (Fed decisions, trade deals, tariff actions, geopolitical developments,
+                  SCOTUS rulings) were researched and mapped to trade dates. Events within 5 calendar
+                  days of a company's trades are shown in the drill-down view.
+                </p>
+                <p>
                   <strong className="text-foreground">Source:</strong>{" "}
                   <a
                     href={txData.data.meta.sourceUrl}
@@ -268,7 +297,7 @@ export default function Home() {
                     rel="noopener noreferrer"
                     className="text-[#2A7F8E] hover:underline font-medium"
                   >
-                    View original filing (PDF) →
+                    View original filing (PDF) &rarr;
                   </a>
                 </p>
               </div>
@@ -294,6 +323,14 @@ export default function Home() {
           </a>
         </div>
       </footer>
+
+      {/* Company Drill-Down Modal */}
+      <CompanyDetailModal
+        detail={txData.companyDetail}
+        open={!!txData.selectedCompany}
+        onClose={txData.closeCompany}
+        sourceUrl={txData.data.meta.sourceUrl}
+      />
     </div>
   );
 }

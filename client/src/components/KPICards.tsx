@@ -1,7 +1,6 @@
 /*
- * Civic Ledger Design — KPI Cards
- * Source Serif 4 for headings, Inter for data.
- * Teal (#2A7F8E) primary, Coral (#E8634A) sell, Sage (#5B8C5A) buy.
+ * Civic Ledger — KPI Summary Cards
+ * Stagger animation, card-lift hover. Click cards to scroll to relevant section.
  */
 import { formatCurrency } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
@@ -9,10 +8,12 @@ import { FileText, Building2, TrendingUp, TrendingDown, AlertTriangle } from "lu
 
 interface Props {
   data: DashboardData;
+  onLargeTradesClick?: () => void;
 }
 
-export default function KPICards({ data }: Props) {
+export default function KPICards({ data, onLargeTradesClick }: Props) {
   const { meta, buySellSummary, largeTrades } = data;
+  if (!meta || !buySellSummary) return null;
   const cards = [
     {
       label: "Total Transactions",
@@ -20,6 +21,7 @@ export default function KPICards({ data }: Props) {
       sub: `${meta.reportingPeriod}`,
       icon: FileText,
       color: "#2A7F8E",
+      href: "#database",
     },
     {
       label: "Companies Traded",
@@ -27,6 +29,7 @@ export default function KPICards({ data }: Props) {
       sub: `Across ${meta.totalSectors} sectors`,
       icon: Building2,
       color: "#1B2A4A",
+      href: "#sectors",
     },
     {
       label: "Total Buy Volume (est.)",
@@ -34,6 +37,7 @@ export default function KPICards({ data }: Props) {
       sub: `${buySellSummary.buys.toLocaleString()} purchases`,
       icon: TrendingUp,
       color: "#5B8C5A",
+      href: "#database",
     },
     {
       label: "Total Sell Volume (est.)",
@@ -41,6 +45,7 @@ export default function KPICards({ data }: Props) {
       sub: `${buySellSummary.sells.toLocaleString()} sales`,
       icon: TrendingDown,
       color: "#E8634A",
+      href: "#database",
     },
     {
       label: "Trades Over $5M",
@@ -48,6 +53,8 @@ export default function KPICards({ data }: Props) {
       sub: "Largest disclosed positions",
       icon: AlertTriangle,
       color: "#D4A843",
+      href: "#large-trades",
+      onClick: onLargeTradesClick,
     },
   ];
 
@@ -56,13 +63,15 @@ export default function KPICards({ data }: Props) {
       {cards.map((c) => {
         const Icon = c.icon;
         return (
-          <div
+          <a
             key={c.label}
-            className="bg-card border border-border rounded-lg p-5 flex flex-col gap-3 card-lift"
+            href={c.href}
+            onClick={c.onClick}
+            className="bg-card border border-border rounded-lg p-5 flex flex-col gap-3 card-lift no-underline text-inherit group"
           >
             <div className="flex items-center gap-2.5">
               <div
-                className="p-2 rounded-md"
+                className="p-2 rounded-md transition-transform group-hover:scale-110"
                 style={{ backgroundColor: `${c.color}12`, color: c.color }}
               >
                 <Icon size={18} strokeWidth={2} />
@@ -78,7 +87,7 @@ export default function KPICards({ data }: Props) {
               {c.value}
             </p>
             <p className="text-xs text-muted-foreground">{c.sub}</p>
-          </div>
+          </a>
         );
       })}
     </div>

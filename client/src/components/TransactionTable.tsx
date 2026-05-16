@@ -1,7 +1,6 @@
 /*
- * Civic Ledger Design — Full Transaction Table
- * Sortable, filterable, paginated table of all 3,642 transactions.
- * Enhanced: zebra rows, sticky header, CSV export, refined pagination.
+ * Civic Ledger — Full Transaction Table
+ * Sortable, filterable, paginated. Company names are clickable for drill-down.
  */
 import { formatCurrency, formatDate, getSectorColor } from "@/lib/format";
 import type { Transaction, SortField, SortDirection, DashboardData } from "@/lib/types";
@@ -24,7 +23,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Download,
 } from "lucide-react";
 import { useCallback } from "react";
@@ -51,6 +49,7 @@ interface Props {
   sortDir: SortDirection;
   toggleSort: (field: SortField) => void;
   resetFilters: () => void;
+  onCompanyClick: (company: string) => void;
 }
 
 function SortIcon({ field, current, dir }: { field: SortField; current: SortField; dir: SortDirection }) {
@@ -85,6 +84,7 @@ export default function TransactionTable(props: Props) {
     sortDir,
     toggleSort,
     resetFilters,
+    onCompanyClick,
   } = props;
 
   const sectors = data.sectorSummary.map((s) => s.sector).sort();
@@ -208,6 +208,9 @@ export default function TransactionTable(props: Props) {
           <p className="text-xs text-muted-foreground">
             Showing <strong className="text-foreground">{filtered.length.toLocaleString()}</strong> of{" "}
             {data.meta.totalTransactions.toLocaleString()} transactions
+            <span className="hidden sm:inline text-muted-foreground/60 ml-2">
+              — Click any company name to drill down
+            </span>
           </p>
           <Button
             variant="outline"
@@ -254,8 +257,14 @@ export default function TransactionTable(props: Props) {
                 }`}
               >
                 <td className="py-2.5 px-3 tabular-nums text-muted-foreground text-xs">{t.id}</td>
-                <td className="py-2.5 px-3 font-medium max-w-[240px] truncate" title={t.company}>
-                  {t.company}
+                <td className="py-2.5 px-3 max-w-[240px]">
+                  <button
+                    onClick={() => onCompanyClick(t.company)}
+                    className="font-medium text-left text-[#2A7F8E] hover:text-[#1B2A4A] hover:underline underline-offset-2 transition-colors truncate block max-w-full"
+                    title={`View all trades for ${t.company}`}
+                  >
+                    {t.company}
+                  </button>
                 </td>
                 <td className="py-2.5 px-3 text-xs text-muted-foreground">{t.securityType}</td>
                 <td className="py-2.5 px-3">

@@ -14,6 +14,14 @@ export interface Transaction {
   page: number;
 }
 
+export interface PolicyEvent {
+  date: string;
+  category: string;
+  title: string;
+  description: string;
+  icon: string;
+}
+
 export interface SectorSummary {
   sector: string;
   count: number;
@@ -28,8 +36,8 @@ export interface TopHolding {
   company: string;
   count: number;
   totalMid: number;
-  totalLow: number;
-  totalHigh: number;
+  totalLow?: number;
+  totalHigh?: number;
   sector: string;
   buys: number;
   sells: number;
@@ -50,13 +58,28 @@ export interface BuySellSummary {
   sellVolumeMid: number;
 }
 
+export interface CompanyDetail {
+  company: string;
+  sector: string;
+  trades: Transaction[];
+  totalBuys: number;
+  totalSells: number;
+  totalBuyVolume: number;
+  totalSellVolume: number;
+  netVolume: number;
+  dateRange: { first: string; last: string };
+  nearbyEvents: PolicyEvent[];
+}
+
 export interface DashboardData {
   transactions: Transaction[];
   sectorSummary: SectorSummary[];
+  sectors?: SectorSummary[];
   topHoldings: TopHolding[];
   largeTrades: LargeTrade[];
   securityTypes: SecurityTypeSummary[];
   buySellSummary: BuySellSummary;
+  events: PolicyEvent[];
   meta: {
     totalTransactions: number;
     totalCompanies: number;

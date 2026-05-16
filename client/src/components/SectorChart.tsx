@@ -1,6 +1,6 @@
 /*
- * Civic Ledger Design — Sector Volume Chart
- * Horizontal bar chart showing estimated mid-range volume by sector.
+ * Civic Ledger — Sector Volume Chart
+ * Horizontal bar chart. Click a bar to filter the table by that sector.
  */
 import { formatCurrency, getSectorColor } from "@/lib/format";
 import type { SectorSummary } from "@/lib/types";
@@ -16,6 +16,7 @@ import {
 
 interface Props {
   sectors: SectorSummary[];
+  onSectorClick?: (sector: string) => void;
 }
 
 function CustomTooltip({ active, payload }: any) {
@@ -41,11 +42,12 @@ function CustomTooltip({ active, payload }: any) {
           <span className="text-[#E8634A] font-medium">Sells: {d.sells}</span>
         </p>
       </div>
+      <p className="text-[10px] text-muted-foreground mt-2 italic">Click to filter table</p>
     </div>
   );
 }
 
-export default function SectorChart({ sectors }: Props) {
+export default function SectorChart({ sectors, onSectorClick }: Props) {
   const sorted = [...sectors].sort((a, b) => b.totalMid - a.totalMid);
 
   return (
@@ -57,11 +59,20 @@ export default function SectorChart({ sectors }: Props) {
         Transaction Volume by Sector
       </h3>
       <p className="text-sm text-muted-foreground mb-6">
-        Estimated mid-range disclosed value across all buy and sell transactions
+        Estimated mid-range disclosed value. Click a bar to filter the database.
       </p>
       <div className="w-full" style={{ height: Math.max(400, sorted.length * 36) }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={sorted} layout="vertical" margin={{ left: 10, right: 30, top: 0, bottom: 0 }}>
+          <BarChart
+            data={sorted}
+            layout="vertical"
+            margin={{ left: 10, right: 30, top: 0, bottom: 0 }}
+            onClick={(state) => {
+              if (state?.activePayload?.[0]?.payload && onSectorClick) {
+                onSectorClick(state.activePayload[0].payload.sector);
+              }
+            }}
+          >
             <XAxis
               type="number"
               tickFormatter={(v: number) => formatCurrency(v)}
@@ -78,7 +89,7 @@ export default function SectorChart({ sectors }: Props) {
               tickLine={false}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(42,127,142,0.05)" }} />
-            <Bar dataKey="totalMid" radius={[0, 4, 4, 0]} barSize={22}>
+            <Bar dataKey="totalMid" radius={[0, 4, 4, 0]} barSize={22} className="cursor-pointer">
               {sorted.map((entry) => (
                 <Cell key={entry.sector} fill={getSectorColor(entry.sector)} />
               ))}

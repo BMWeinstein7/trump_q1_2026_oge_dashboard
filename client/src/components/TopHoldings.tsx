@@ -1,15 +1,16 @@
 /*
- * Civic Ledger Design — Top Holdings Table
- * Shows top companies by estimated disclosed volume with sector badges and inline bar.
+ * Civic Ledger — Top Holdings Table
+ * Clickable company names open the drill-down modal.
  */
 import { formatCurrency, getSectorColor } from "@/lib/format";
 import type { TopHolding } from "@/lib/types";
 
 interface Props {
   holdings: TopHolding[];
+  onCompanyClick: (company: string) => void;
 }
 
-export default function TopHoldings({ holdings }: Props) {
+export default function TopHoldings({ holdings, onCompanyClick }: Props) {
   const top20 = holdings.slice(0, 20);
   const maxVol = top20.length > 0 ? top20[0].totalMid : 1;
 
@@ -22,7 +23,7 @@ export default function TopHoldings({ holdings }: Props) {
         Top 20 Holdings by Disclosed Range
       </h3>
       <p className="text-sm text-muted-foreground mb-6">
-        Companies with the highest estimated total transaction volume (midpoint of disclosed ranges)
+        Companies with the highest estimated total transaction volume. Click any name to see all trades.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -49,8 +50,14 @@ export default function TopHoldings({ holdings }: Props) {
                 }`}
               >
                 <td className="py-3 pr-3 tabular-nums text-muted-foreground font-medium w-8">{i + 1}</td>
-                <td className="py-3 pr-3 font-semibold max-w-[220px] truncate" title={h.company}>
-                  {h.company}
+                <td className="py-3 pr-3 max-w-[220px]">
+                  <button
+                    onClick={() => onCompanyClick(h.company)}
+                    className="font-semibold text-left text-[#2A7F8E] hover:text-[#1B2A4A] hover:underline underline-offset-2 transition-colors truncate block max-w-full"
+                    title={`View all trades for ${h.company}`}
+                  >
+                    {h.company}
+                  </button>
                 </td>
                 <td className="py-3 pr-3">
                   <span

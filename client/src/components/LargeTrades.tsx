@@ -1,6 +1,6 @@
 /*
- * Civic Ledger Design — Large Trades (>$5M)
- * Highlighted card-based view for the largest disclosed positions.
+ * Civic Ledger — Large Trades (>$5M)
+ * Clickable cards open drill-down for the company.
  */
 import { formatFullCurrency, formatDate, getSectorColor } from "@/lib/format";
 import type { LargeTrade } from "@/lib/types";
@@ -8,9 +8,10 @@ import { AlertTriangle } from "lucide-react";
 
 interface Props {
   trades: LargeTrade[];
+  onCompanyClick: (company: string) => void;
 }
 
-export default function LargeTradesSection({ trades }: Props) {
+export default function LargeTradesSection({ trades, onCompanyClick }: Props) {
   if (trades.length === 0) return null;
 
   return (
@@ -27,19 +28,20 @@ export default function LargeTradesSection({ trades }: Props) {
             Trades Exceeding $5 Million
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Transactions where the lower bound of the disclosed range exceeds $5,000,001
+            Transactions where the lower bound of the disclosed range exceeds $5,000,001. Click to explore.
           </p>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 mt-6">
         {trades.map((t) => (
-          <div
+          <button
             key={t.id}
-            className="border-2 border-[#D4A843]/25 rounded-lg p-5 bg-gradient-to-br from-[#D4A843]/[0.03] to-transparent card-lift hover:border-[#D4A843]/50"
+            onClick={() => onCompanyClick(t.company)}
+            className="text-left border-2 border-[#D4A843]/25 rounded-lg p-5 bg-gradient-to-br from-[#D4A843]/[0.03] to-transparent card-lift hover:border-[#D4A843]/50 transition-all w-full"
           >
             <div className="flex items-start justify-between mb-3">
               <div>
-                <p className="font-bold text-lg leading-snug" style={{ fontFamily: "var(--font-serif)" }}>
+                <p className="font-bold text-lg leading-snug text-[#2A7F8E] hover:text-[#1B2A4A] transition-colors" style={{ fontFamily: "var(--font-serif)" }}>
                   {t.company}
                 </p>
                 <span
@@ -78,7 +80,7 @@ export default function LargeTradesSection({ trades }: Props) {
                 </p>
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
