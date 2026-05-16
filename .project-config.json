@@ -1,0 +1,35 @@
+{
+  "build_command": "pnpm run build",
+  "capabilities": [],
+  "dev_command": "pnpm run dev",
+  "env_vars": {},
+  "experiments": null,
+  "git_remote": {
+    "repo_url": "s3://vida-prod-gitrepo/webdev-git/310519663244661162/Bi5bu2dNx4aKMs5AXnSoYJ",
+    "access_key_id": "ASIAZV3A2ECZCU4ROIFR",
+    "secret_access_key": "yZNmnaiLnTbyD/tgwyuruv8dtLLR8DOA9EE8IY0W",
+    "session_token": "IQoJb3JpZ2luX2VjEMn//////////wEaCXVzLWVhc3QtMSJIMEYCIQClmDbf0JHZuEhO7mHTTsiiJ3Y2tKNboTNVHArnvz2BIwIhAJbEwOFSVqrZV9KT5PPCUWODaOP2wGmtnNmTzRjPYQO0Kv8DCJL//////////wEQBBoMNjY1Mzg2MDk4ODY2IgydPmznBk1JfgffHv8q0wOMKPHw2ROtZEgBP47dxykjb1dWB09gaNrBGFc4tLGDS5jl4PSlwKEqh/qY3IlwaMtsCiVd892SmHM6ge0liJS9+1ThSwWA1zu8VLEEf3DY2OhdDPn8zU61/w7PxGz7arGHTH0KYBgzNq/jkLpQ1a3Cp6q40YEbFLI7X1gEL4m4sEwNGbAif7ABheX/Yi1+BaO15JOFKRAXBtHcAMVL7a3ZM9HBDmbioVA69qbfhqk0drLPtMJ7Jxt3to1wGQPTVbvfHo6S3uj93v8Vj7nJU948H7GyBHXKiluR+PxPAh6SrihpQ2rsM6u8tBtwlOY28NhXxTWVqScjPgtd7LFBBHjLJdx2F9tpwQxFvpJYTu0pRTOtNdFm08iZkzrVC8m8EXPYf9tQrpxwOElnaIMOGA0xFz3QG7iOAhcsLbd9JRnKBLUObrKZdFEayRc6noHQiSR6PS5H6hHKQCNIac0nyWgIm+VwW4ttT5Ty3CRTIxPhOEK4ATo3w3JPY3KqK29JjefGP4O4PQxh4Ppyqa6Q5X9l9LmcGgNAnWFNlQ3MABWrMajHAKSXL4GhAnAVGUNeUG14QQlzFSJoOFEOZcCcdmfQaWO1hMeSRLAaFP67yU223K2WlDDou6LQBjqcAZe0osTazRdZHC62DyxeOhVU/fAZI8VcmM0iQ2d44VNPRRWaZS4TbShqVRvexauWxpRZKW7wjpkbEWocnp/Gkph9OiV7PoO/rseTcy/A+ra48RMewil2Zb7oODg/rC53Yye11oUfNDubPRC6ywis07/66+s04TBIyclXpvmC49mC2/ou/kIefeKa0HSVOKmJuA6dVcI4uzixTRZFaw==",
+    "expiration": "2026-05-17T04:40:08.000Z"
+  },
+  "name": "trump_q1_2026_oge_dashboard",
+  "path": "/home/ubuntu/trump_q1_2026_oge_dashboard",
+  "port": 3000,
+  "secrets": {
+    "BUILT_IN_FORGE_API_KEY": "EphrCcoeSwMeYc6pF2jQTr",
+    "BUILT_IN_FORGE_API_URL": "https://forge.manus.ai",
+    "JWT_SECRET": "6Ks8nbnHToKoLnDrWCXVzu",
+    "OAUTH_SERVER_URL": "https://api.manus.im",
+    "OWNER_NAME": "Brendan Weinstein",
+    "OWNER_OPEN_ID": "DBLVdBhin4BS7Jc4LKda5t",
+    "VITE_ANALYTICS_ENDPOINT": "https://manus-analytics.com",
+    "VITE_ANALYTICS_WEBSITE_ID": "4c997544-ca43-44ae-88e5-b2a12c58f8fd",
+    "VITE_APP_ID": "Bi5bu2dNx4aKMs5AXnSoYJ",
+    "VITE_APP_LOGO": "",
+    "VITE_APP_TITLE": "Trump Q1 2026 OGE Transaction Dashboard",
+    "VITE_FRONTEND_FORGE_API_KEY": "hAbS9XJLoTVfPSAtQvTYEN",
+    "VITE_FRONTEND_FORGE_API_URL": "https://forge.manus.ai",
+    "VITE_OAUTH_PORTAL_URL": "https://manus.im"
+  },
+  "template_id": "web-static",
+  "test_command": "pnpm test"
+}
